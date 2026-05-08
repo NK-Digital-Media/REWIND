@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aks AI | Past Connection</title>
+    <style>
+        body { background: #000; color: #f1c40f; font-family: sans-serif; text-align: center; padding: 20px; }
+        .chat-box { background: #111; border: 1px solid #f1c40f; padding: 20px; border-radius: 15px; min-height: 200px; margin-top: 20px; }
+        input { width: 80%; padding: 10px; border-radius: 5px; border: none; margin-top: 10px; }
+        button { background: #f1c40f; color: #000; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        #response { color: #fff; margin-top: 15px; font-style: italic; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <h1>AKS AI 🦅</h1>
+    <p>Apne bachpan se baat karein...</p>
+
+    <div class="chat-box">
+        <div id="response">Yahan aapka "Beeta Hua Kal" jawab dega...</div>
+    </div>
+
+    <input type="text" id="userInput" placeholder="Apne bachpan se kuch poochein...">
+    <br>
+    <button onclick="talkToPast()">Sawal Puchein</button>
+
+    <script>
+        async function talkToPast() {
+            const userText = document.getElementById('userInput').value;
+            const responseDiv = document.getElementById('response');
+            
+            if(!userText) { alert("Kuch toh likho bhai!"); return; }
+            
+            responseDiv.innerText = "Soch raha hoon...";
+
+            const API_KEY = "AIzaSyDKGIZzvE879788VUEERARohpxgoLHgQIc"; 
+            const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+            const prompt = `Tu user ka bachpan (8 saal ka roop) hai. User tujhse baat kar raha hai. 
+                           User ka sawal: "${userText}". 
+                           Ek masoom, emotional aur pyara sa jawab de sirf 1-2 lines mein Hindi mein.`;
+
+            try {
+                const response = await fetch(URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+
+                const data = await response.json();
+                const aiReply = data.candidates[0].content.parts[0].text;
+                responseDiv.innerText = aiReply;
+            } catch (error) {
+                responseDiv.innerText = "Error: Shayad API key block ho gayi hai. Nayi key try karein.";
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
